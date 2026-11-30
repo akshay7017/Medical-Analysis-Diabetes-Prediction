@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiaPredictorX</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e0e7ff, #fff, #fce7f3);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="number"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 5px rgba(79, 70, 229, 0.5);
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+
+    /* auth wrapper overlays the whole viewport and centers the cards */
+    .auth-wrapper {
+      position: fixed;
+      inset: 0; /* top:0; right:0; bottom:0; left:0 */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      pointer-events: auto;
+      /* background: rgba(0,0,0,0.02);  -- optional faint backdrop, uncomment if desired */
+    }
+
+    /* small utility so long pages center nicely */
+    .page-wrapper {
+      width:100%;
+      max-width:1200px;
+      margin: 0 auto;
+    }
+
+    /* responsive tweak: keep cards from growing too wide on small screens */
+    .auth-card {
+      width: 350px;
+      max-width: calc(100% - 40px);
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Auth Wrapper for centering -->
+  <div class="auth-wrapper">
+    <!-- Login Page -->
+    <div id="loginPage" class="auth-card" style="background:rgba(255,255,255,0.95); padding:40px; border-radius:20px; box-shadow:0 10px 25px rgba(0,0,0,0.1); text-align:center; transition:all 0.3s;">
+      <div style="background:#4f46e5; color:#fff; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 15px auto; font-size:28px; font-weight:bold;">❤</div>
+      <h1 style="font-size:24px; font-weight:bold; color:#4338ca; margin-bottom:5px;">DiaPredictorX</h1>
+      <p style="font-size:14px; color:#6b7280; margin-bottom:20px;">Intelligence for Prevention</p>
+      <form onsubmit="handleLogin(event)">
+        <div style="text-align:left; margin-bottom:15px;">
+          <label style="font-size:14px; font-weight:600; color:#374151;">Email</label>
+          <input type="email" id="email" required style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:10px; margin-top:5px;">
+        </div>
+        <div style="text-align:left; margin-bottom:15px;">
+          <label style="font-size:14px; font-weight:600; color:#374151;">Password</label>
+          <input type="password" id="password" required style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:10px; margin-top:5px;">
+        </div>
+        <div id="loginError" style="font-size:13px; color:red; margin-bottom:10px; display:none;">Invalid credentials</div>
+        <button type="submit" style="width:100%; padding:12px; background:linear-gradient(to right,#4f46e5,#ec4899); border:none; border-radius:10px; color:#fff; font-weight:600; cursor:pointer;">Login</button>
+        <p style="margin-top:15px; font-size:13px;">Don't have an account? <a href="#" onclick="showSignup(); return false;" style="color:#4f46e5; font-weight:600;">Sign Up</a></p>
+      </form>
+    </div>
+
+    <!-- Signup Page -->
+    <div id="signupPage" class="auth-card" style="display:none; background:rgba(255,255,255,0.95); padding:40px; border-radius:20px; box-shadow:0 10px 25px rgba(0,0,0,0.1); text-align:center; transition:all 0.3s; margin-left:12px;">
+      <div style="background:#ec4899; color:#fff; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 15px auto; font-size:28px; font-weight:bold;">＋</div>
+      <h1 style="font-size:24px; font-weight:bold; color:#4338ca; margin-bottom:5px;">Create Account</h1>
+      <p style="font-size:14px; color:#6b7280; margin-bottom:20px;">Sign up to use DiaPredictorX</p>
+      <form onsubmit="handleSignup(event)">
+        <div style="text-align:left; margin-bottom:15px;">
+          <label style="font-size:14px; font-weight:600; color:#374151;">Name</label>
+          <input type="text" id="signupName" required style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:10px; margin-top:5px;">
+        </div>
+        <div style="text-align:left; margin-bottom:15px;">
+          <label style="font-size:14px; font-weight:600; color:#374151;">Email</label>
+          <input type="email" id="signupEmail" required style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:10px; margin-top:5px;">
+        </div>
+        <div style="text-align:left; margin-bottom:15px;">
+          <label style="font-size:14px; font-weight:600; color:#374151;">Password</label>
+          <input type="password" id="signupPassword" required style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:10px; margin-top:5px;">
+        </div>
+        <button type="submit" style="width:100%; padding:12px; background:linear-gradient(to right,#ec4899,#4f46e5); border:none; border-radius:10px; color:#fff; font-weight:600; cursor:pointer;">Sign Up</button>
+        <p style="margin-top:15px; font-size:13px;">Already have an account? <a href="#" onclick="showLogin(); return false;" style="color:#4f46e5; font-weight:600;">Login</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Page -->
+  <div class="page-wrapper">
+    <div id="appPage" style="display:none; width:100%; padding:30px; box-sizing:border-box;">
+
+      <!-- Header -->
+      <header style="margin-bottom:25px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="background:linear-gradient(135deg,#4f46e5,#ec4899); color:#fff; width:42px; height:42px; border-radius:12px; 
+                      display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 4px 8px rgba(0,0,0,0.1);">⚡</div>
+          <div>
+            <h1 style="font-size:22px; font-weight:700; color:#1e1b4b; margin:0;">
+              <span style="color:#4f46e5;">DiaPredictorX</span> — <span style="color:#ec4899;">Intelligence for Prevention</span>
+            </h1>
+            <p id="welcomeMsg" style="font-size:14px; color:#6b7280; margin:3px 0 0;">Welcome back, Dr. Demo</p>
+          </div>
+        </div>
+        <button onclick="showLogin()" 
+          style="padding:8px 18px; border:1px solid #d1d5db; border-radius:10px; background:#fff; 
+                 font-size:14px; font-weight:500; color:#374151; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+          Logout
+        </button>
+      </header>
+
+      <!-- Main Layout -->
+      <main style="display:grid; grid-template-columns:2fr 1fr; gap:20px;">
+
+        <!-- Patient Data Input -->
+        <section style="background:#fff; border-radius:18px; padding:25px; box-shadow:0 6px 14px rgba(0,0,0,0.08); border:1px solid #f1f5f9;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h2 style="font-size:18px; font-weight:600; color:#1e1b4b; display:flex; align-items:center; gap:6px;">
+              <span style="color:#4f46e5;">〽</span> Patient Data Input
+            </h2>
+            <button id="fillTypicalBtn" style="padding:6px 12px; background:#eef2ff; border:none; border-radius:8px; 
+                           font-size:13px; color:#4f46e5; cursor:pointer;">
+              Fill Typical Values
+            </button>
+          </div>
+
+          <div id="inputs" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:15px;"></div>
+
+          <div style="margin-top:25px; display:flex; flex-wrap:wrap; gap:15px; align-items:center;">
+            <button onclick="runPredict()" 
+              style="padding:12px 20px; background:linear-gradient(to right,#4f46e5,#ec4899); border:none; 
+                     border-radius:10px; color:#fff; font-weight:600; cursor:pointer; font-size:15px; 
+                     box-shadow:0 4px 10px rgba(0,0,0,0.1);">
+              〽 Run Prediction
+            </button>
+
+            <label style="padding:12px 20px; border:2px dashed #d1d5db; border-radius:10px; cursor:pointer; 
+                          font-size:14px; color:#374151; background:#fafafa;">
+              ⬆ Upload CSV
+              <input type="file" accept="text/csv" onchange="handleCsvUpload(event)" style="display:none;">
+            </label>
+            <span id="uploadName" style="font-size:13px; color:#6b7280;"></span>
+          </div>
+
+          <div style="margin-top:25px; padding:20px; background:#eef2ff; border:1px solid #e0e7ff; border-radius:15px; transition:all 0.3s;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+              <div>
+                <div style="font-size:12px; color:#6b7280;">Calibrated probability</div>
+                <div id="probability" style="font-size:24px; font-weight:bold; color:#4338ca;">—</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:12px; color:#6b7280;">Risk tier</div>
+                <div id="riskTier" style="font-size:18px; font-weight:600; color:#ec4899;">—</div>
+              </div>
+            </div>
+            <div id="advice" style="margin-top:12px; font-size:14px; color:#374151; line-height:1.5;">Run a prediction to see tailored advice.</div>
+          </div>
+        </section>
+
+        <!-- Prediction Results -->
+        <section style="background:#fff; border-radius:18px; padding:25px; box-shadow:0 6px 14px rgba(0,0,0,0.08); border:1px solid #f1f5f9;">
+          <h2 style="font-size:18px; font-weight:600; color:#1e1b4b; margin-bottom:20px; display:flex; align-items:center; gap:6px;">
+            <span style="color:#4f46e5;">〽</span> Prediction Results
+          </h2>
+
+          <div id="resultPlaceholder" style="text-align:center; padding:40px 10px; color:#6b7280; font-size:14px;">
+            <div style="font-size:32px; margin-bottom:10px;">〽</div>
+            Enter patient data and run prediction to see results
+          </div>
+
+          <div id="resultsCard" style="display:none;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+              <div>
+                <div style="font-size:12px; color:#6b7280;">Calibrated probability</div>
+                <div id="probability_right" style="font-size:24px; font-weight:700; color:#4338ca;">—</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:12px; color:#6b7280;">Risk tier</div>
+                <div id="riskTier_right" style="font-size:18px; font-weight:600; color:#ec4899;">—</div>
+              </div>
+            </div>
+            <div id="advice_right" style="font-size:14px; color:#374151; line-height:1.5;">Run a prediction to see tailored advice.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Script (kept logic; tiny safe fixes for DOM timing & showing results) -->
+  <script>
+    // Keep field names & logic same as original
+    const fields = ["Pregnancies ","Glucose ","BloodPressure ","SkinThickness ","Insulin ","BMI ","DiabetesPedigree ","Age "];
+    const state = {};
+    // Median values for fields where 0 is invalid
+    const medianValues = {
+      "Glucose": 120,
+      "BloodPressure": 70,
+      "SkinThickness": 29,
+      "Insulin": 100,
+      "BMI": 30
+    };
+
+    // We'll create inputs after DOM is ready
+    function initInputs(){
+      const inputsDiv = document.getElementById("inputs");
+      if(!inputsDiv) return;
+      // create input fields dynamically (same approach as your original code)
+      fields.forEach(f => {
+        state[f] = 0;
+        const label = document.createElement("label");
+        label.style.display = "flex";
+        label.style.flexDirection = "column";
+        label.style.fontSize = "13px";
+        label.style.fontWeight = "500";
+        label.style.color = "#374151";
+
+        // show friendly label text (you can keep the field key as-is)
+        let displayName = f;
+        // a couple nicer names for display:
+        if(f === "Glucose") displayName = "Glucose Level";
+        if(f === "BloodPressure") displayName = "Blood Pressure";
+        if(f === "SkinThickness") displayName = "Skin Thickness";
+        if(f === "DiabetesPedigreeFunction") displayName = "Diabetes Pedigree";
+
+        // include a subtle placeholder hint that looks like the screenshot
+        let placeholder = "";
+        switch(f){
+          case "Pregnancies": placeholder = "0-17"; break;
+          case "Glucose": placeholder = "0-200"; break;
+          case "BloodPressure": placeholder = "0-122"; break;
+          case "SkinThickness": placeholder = "0-99"; break;
+          case "Insulin": placeholder = "0-846"; break;
+          case "BMI": placeholder = "0.0-67.1"; break;
+          case "DiabetesPedigreeFunction": placeholder = "0.078-2.42"; break;
+          case "Age": placeholder = "21-81"; break;
+          default: placeholder = ""; break;
+        }
+
+        label.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;">
+                             <span>${displayName}</span>
+                           </div>
+                           <input type="number" placeholder="${placeholder}" style="margin-top:8px; padding:10px; border:1px solid #e6e9f0; border-radius:10px; font-size:14px;"
+                                  onchange="state['${f}']=Number(this.value)">`;
+        inputsDiv.appendChild(label);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function(){
+      initInputs();
+    });
+
+    // --- original functions kept as-is (only minor additions described below) ---
+    function handleLogin(e){
+      e.preventDefault();
+      const email=document.getElementById("email").value;
+      const password=document.getElementById("password").value;
+      const storedEmail=localStorage.getItem("userEmail");
+      const storedPassword=localStorage.getItem("userPassword");
+      if((email==="doctor@example.com" && password==="password123") || (email===storedEmail && password===storedPassword)){
+        // hide the auth overlay entirely
+        const authWrapper = document.querySelector('.auth-wrapper');
+        if(authWrapper) authWrapper.style.display = 'none';
+
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("signupPage").style.display="none";
+        document.getElementById("appPage").style.display="block";
+        const storedName=localStorage.getItem("userName");
+        if(storedName){
+          document.getElementById("welcomeMsg").innerText="Welcome, "+storedName;
+        }
+        // ensure any previous error is hidden
+        const err = document.getElementById("loginError");
+        if(err) err.style.display = "none";
+      } else {
+        document.getElementById("loginError").style.display="block";
+      }
+    }
+
+    function handleSignup(e){
+      e.preventDefault();
+      const name=document.getElementById("signupName").value;
+      const email=document.getElementById("signupEmail").value;
+      const password=document.getElementById("signupPassword").value;
+      localStorage.setItem("userName", name);
+      localStorage.setItem("userEmail", email);
+      localStorage.setItem("userPassword", password);
+      alert("Account created for "+name+" ("+email+")");
+      showLogin();
+    }
+
+    function showLogin(){
+      // show auth overlay and login card, hide app
+      const authWrapper = document.querySelector('.auth-wrapper');
+      if(authWrapper) authWrapper.style.display = 'flex';
+
+      document.getElementById("signupPage").style.display="none";
+      document.getElementById("loginPage").style.display="block";
+      document.getElementById("appPage").style.display="none";
+    }
+
+    function showSignup(){
+      // show auth overlay and signup card, hide app
+      const authWrapper = document.querySelector('.auth-wrapper');
+      if(authWrapper) authWrapper.style.display = 'flex';
+
+      document.getElementById("loginPage").style.display="none";
+      document.getElementById("signupPage").style.display="block";
+      document.getElementById("appPage").style.display="none";
+    }
+
+    // Single-patient prediction
+    async function runPredict(){
+      const inputData = {};
+      fields.forEach(f => {
+        inputData[f] = (medianValues[f] && state[f] === 0) ? medianValues[f] : state[f];
+      });
+
+      try {
+        const response = await fetch('http://127.0.0.1:5000/predict', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(inputData)
+        });
+        const data = await response.json();
+
+        // update left-panel summary (existing elements)
+        document.getElementById("probability").innerText = (data.probability*100).toFixed(1)+"%";
+        document.getElementById("riskTier").innerText = data.tier;
+        document.getElementById("advice").innerText = data.advice;
+
+        // also update the right-panel results card (so both panels show same)
+        // and show the results panel while hiding the placeholder
+        document.getElementById("probability_right").innerText = (data.probability*100).toFixed(1)+"%";
+        document.getElementById("riskTier_right").innerText = data.tier;
+        document.getElementById("advice_right").innerText = data.advice;
+
+        // show results area on the right
+        const placeholder = document.getElementById("resultPlaceholder");
+        const resultsCard = document.getElementById("resultsCard");
+        if(placeholder && resultsCard){
+          placeholder.style.display = "none";
+          resultsCard.style.display = "block";
+        }
+
+      } catch(err){
+        console.error("Error:", err);
+        alert("Prediction failed. Make sure backend is running.");
+      }
+    }
+
+    // CSV batch prediction
+    function handleCsvUpload(e){
+      const file = e.target.files[0];
+      if(file){
+        document.getElementById("uploadName").innerText="Uploaded: "+file.name;
+        const formData = new FormData();
+        formData.append('file', file);
+
+        fetch('http://127.0.0.1:5000/predict_batch', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.blob())
+        .then(blob => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = "predictions.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        })
+        .catch(err => {
+          console.error(err);
+          alert("CSV prediction failed. Make sure backend is running.");
+        });
+      }
+    }
+
+  </script>
+
+</body>
+</html>
